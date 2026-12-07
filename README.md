@@ -1,46 +1,47 @@
-# ne16
+<div align="center">
 
-PULP's NE16, a 16-input-channel neural engine, taken as a black box.
+<h1>ne16</h1>
 
-![maturity](https://img.shields.io/badge/maturity-planned-lightgrey) ![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0%20OR%20MulanPSL--2.0-blue) ![upstream](https://img.shields.io/badge/upstream-SHL--0.51-lightgrey)
+<a href="https://github.com/Tape-Out/xrspec"><img alt="spec" src="https://img.shields.io/badge/spec-v0.3-2E3440?style=flat-square"></a>
+<img alt="lang" src="https://img.shields.io/badge/lang-SV-4C6A92?style=flat-square">
+<a href="LICENSE-MIT"><img alt="MIT" src="https://img.shields.io/badge/MIT-5E81AC?style=flat-square"></a>
+<a href="LICENSE-APACHE"><img alt="Apache-2.0" src="https://img.shields.io/badge/Apache--2.0-6D8CB5?style=flat-square"></a>
+<a href="LICENSE-MULAN"><img alt="MulanPSL-2.0" src="https://img.shields.io/badge/MulanPSL--2.0-8FC6D6?style=flat-square"></a>
 
-Part of the [Tape-Out](https://github.com/Tape-Out) IP library, wired up by
-[`xirang`](https://github.com/Tape-Out/xirang). Five submodules under `third_party/`;
-nothing in them is modified.
+<sub>PULP's 16-channel neural engine, taken as a black box.</sub>
 
-## What this repository adds
+</div>
 
-Eight knobs, every one of them a real parameter of `ne16_top_wrap`:
+<hr>
 
-| knob | domain | what it sizes |
-| :-- | :-- | :-- |
-| `tpIn` / `tpOut` | 8, 16, 32 / 16, 32, 64 | input and output elements per cycle |
-| `bw` | 288, 576 | external memory bandwidth |
-| `nCores` / `nContext` | 4, 8, 9, 16 / 1, 2, 4 | cores served, hardware contexts |
-| `cnt` / `id` / `mp` | 8, 16, 32 / 8, 16, 32 / 4, 9 | counter width, id width, memory ports |
+<h3>Configuration</h3>
 
-**The domains were measured, not guessed.** Each candidate value was elaborated on its
-own; `mp = 16` and `bw = 144` do not elaborate, so they are not in the domain. The
-matrix runs 18 points and every one of them elaborates.
+<div align="center">
+<table>
+<tr><th align="center" valign="middle"><small>Knob</small></th><th align="center" valign="middle"><small>Default</small></th><th align="center" valign="middle"><small>Type / Domain</small></th><th align="center" valign="middle"><small>Description</small></th></tr>
+<tr><td align="center" valign="middle"><small><code>bw</code></small></td><td align="center" valign="middle"><small><code>288</code></small></td><td align="center" valign="middle"><small><code>[288, 576]</code></small></td><td align="center" valign="middle"><small>Parameter bw</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>cnt</code></small></td><td align="center" valign="middle"><small><code>16</code></small></td><td align="center" valign="middle"><small><code>[8, 16, 32]</code></small></td><td align="center" valign="middle"><small>Parameter cnt</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>id</code></small></td><td align="center" valign="middle"><small><code>16</code></small></td><td align="center" valign="middle"><small><code>[8, 16, 32]</code></small></td><td align="center" valign="middle"><small>Parameter id</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>mp</code></small></td><td align="center" valign="middle"><small><code>9</code></small></td><td align="center" valign="middle"><small><code>[4, 9]</code></small></td><td align="center" valign="middle"><small>Parameter mp</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>nContext</code></small></td><td align="center" valign="middle"><small><code>1</code></small></td><td align="center" valign="middle"><small><code>[1, 2, 4]</code></small></td><td align="center" valign="middle"><small>Parameter nContext</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>nCores</code></small></td><td align="center" valign="middle"><small><code>9</code></small></td><td align="center" valign="middle"><small><code>[4, 8, 9, 16]</code></small></td><td align="center" valign="middle"><small>Parameter nCores</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>tpIn</code></small></td><td align="center" valign="middle"><small><code>16</code></small></td><td align="center" valign="middle"><small><code>[8, 16, 32]</code></small></td><td align="center" valign="middle"><small>Parameter tpIn</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>tpOut</code></small></td><td align="center" valign="middle"><small><code>32</code></small></td><td align="center" valign="middle"><small><code>[16, 32, 64]</code></small></td><td align="center" valign="middle"><small>Parameter tpOut</small></td></tr>
+</table>
+</div>
 
-## Versions are pinned, and they have to be
+<hr>
 
-The four sibling repositories are pinned to what NE16's own `Bender.yml` asks for:
-`hwpe-stream 1.6.4`, `hwpe-ctrl 1.6.2`, `hci 1.0.6`. Taking newer ones breaks: current
-`hci` expects interface parameters that NE16 does not supply, and current `hwpe-stream`
-dropped the `test_mode_i` port that `hci 1.0.6` still drives. That is 35 elaboration
-errors from a version skew alone.
+<h3>Usage</h3>
 
-## Limits
+```console
+$ ran lint ne16
+$ ran test ne16
+$ ran export ne16 -f rdl
+```
 
-The control port speaks HWPE's peripheral protocol and the memory port speaks HCI's
-TCDM; neither is AXI, so a bridge belongs outside. Only the generic technology cells are
-compiled — `tech_cells_generic/src/fpga` holds Xilinx primitives (`BUFGCE`) that have no
-place in an ASIC path. Upstream ships no runnable testbench, so this version has the
-per-point elaboration and the declaration receipt, and nothing else.
+<hr>
 
-## License
+<h3>License</h3>
 
-This repository: 任选其一 [MIT](LICENSE-MIT) · [Apache 2.0](LICENSE-APACHE) ·
-[木兰宽松许可证 第2版](LICENSE-MULAN). Everything under `third_party/` stays
-**SHL-0.51**, which is not an OSI-approved license.
+Licensed under [MIT](LICENSE-MIT), [Apache-2.0](LICENSE-APACHE), or [MulanPSL-2.0](LICENSE-MULAN).
