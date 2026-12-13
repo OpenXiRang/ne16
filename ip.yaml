@@ -1,10 +1,11 @@
 name: ne16
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang: sv
 identity:
-  slug: ne16-tapeout-foreign
+  slug: ne16-openxirang-foreign
   display_name: NE16
   summary: PULP's 16-channel neural engine, taken as a black box.
   category: accelerator
@@ -19,6 +20,11 @@ contract:
     shape: none
     aw: 32
     dw: 32
+socket:
+  kind: accel
+  tier: S
+  iface: MemManager
+  coherent: false
 params:
   bw:
     type: choice
@@ -75,6 +81,16 @@ params:
     - 32
     - 64
     default: 32
+test:
+  noarea:
+  - bw
+  - cnt
+  - id
+  - mp
+  - nContext
+  - nCores
+  - tpIn
+  - tpOut
 emit:
 - kind: foreign
   lang: sv
@@ -228,16 +244,6 @@ emit:
   - 依赖四个兄弟仓，版本按 ne16 的 Bender.yml 钉死：hwpe-stream 1.6.4、hwpe-ctrl 1.6.2、hci 1.0.6；取新的会对不上端口
   - 工艺单元只取通用那一支：src/fpga 里的 Xilinx 原语（BUFGCE）不进这条路
   - 上游不带可跑的测试台，这一版只有逐点展开与声明回执
-test:
-  noarea:
-  - bw
-  - cnt
-  - id
-  - mp
-  - nContext
-  - nCores
-  - tpIn
-  - tpOut
 targets:
   foreign:
     driver: foreign
