@@ -13,7 +13,7 @@ identity:
   - npu
   ip_family: ne16
   integration_profile: []
-  maturity: planned
+  maturity: simulated
 contract:
   version: 1
   ctrl:
@@ -91,6 +91,19 @@ test:
   - nCores
   - tpIn
   - tpOut
+  upstream:
+  - name: smoke
+    task: smoke
+    timeout: 300
+    when:
+      bw: 288
+      cnt: 16
+      id: 16
+      mp: 9
+      nContext: 1
+      nCores: 9
+      tpIn: 16
+      tpOut: 32
 emit:
 - kind: foreign
   lang: sv
@@ -259,3 +272,6 @@ sched:
       req_to_rsp: false
       rdy_to_req: false
       rsp_to_req: false
+tasks:
+  smoke:
+    run: bash htest/smoke.sh
